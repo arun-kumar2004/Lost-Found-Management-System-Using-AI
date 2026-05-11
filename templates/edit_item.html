@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Item{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="mt-4 mb-4">Edit Item</h2>
+
+    <form method="POST"
+          action="{{ url_for('edit_item', item_id=item.id) }}"
+          enctype="multipart/form-data">
+
+        <!-- ITEM NAME -->
+        <div class="form-group mb-3">
+            <label for="name" class="fw-bold">Item Name</label>
+            <input type="text"
+                   class="form-control"
+                   id="name"
+                   name="name"
+                   value="{{ item.name }}"
+                   required>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-group mb-3">
+            <label for="description" class="fw-bold">Description</label>
+            <textarea class="form-control"
+                      id="description"
+                      name="description"
+                      rows="3"
+                      required>{{ item.description }}</textarea>
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="form-group mb-3">
+            <label for="category" class="fw-bold">Category</label>
+            <select class="form-control" id="category" name="category" required>
+                {% for category in categories %}
+                <option value="{{ category.id }}"
+                    {% if category.id == item.category_id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- STATUS (VERY IMPORTANT FOR YOUR BACKEND) -->
+        <div class="form-group mb-3">
+            <label for="status" class="fw-bold">Item Status</label>
+            <select class="form-control" id="status" name="status" required>
+                <option value="lost" {% if item.status == 'lost' %}selected{% endif %}>
+                    Lost Item
+                </option>
+                <option value="found" {% if item.status == 'found' %}selected{% endif %}>
+                    Found Item
+                </option>
+            </select>
+        </div>
+
+        <!-- DATE -->
+        <div class="form-group mb-3">
+            <label for="date" class="fw-bold">Date Lost/Found</label>
+            <input type="date"
+                   class="form-control"
+                   id="date"
+                   name="date"
+                   value="{{ item.date.strftime('%Y-%m-%d') if item.date else '' }}"
+                   required>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="form-group mb-3">
+            <label for="location" class="fw-bold">Location</label>
+            <input type="text"
+                   class="form-control"
+                   id="location"
+                   name="location"
+                   value="{{ item.location }}"
+                   required>
+        </div>
+
+        <!-- CURRENT IMAGE PREVIEW (FETCH FROM DATABASE) -->
+        <div class="form-group mb-3">
+            <label class="fw-bold">Current Image</label><br>
+
+            {% if item.image_file %}
+                <img src="{{ url_for('static', filename='images/' + item.image_file) }}"
+                     alt="{{ item.name }}"
+                     class="img-thumbnail mb-2"
+                     style="max-height:200px;">
+            {% else %}
+                <p class="text-muted">No image uploaded</p>
+            {% endif %}
+        </div>
+
+        <!-- UPLOAD NEW IMAGE -->
+        <div class="form-group mb-4">
+            <label for="image_file" class="fw-bold">Change Image (Optional)</label>
+            <input type="file"
+                   class="form-control"
+                   id="image_file"
+                   name="image_file"
+                   accept="image/*">
+            <small class="text-muted">
+                Leave empty if you don't want to change the image.
+            </small>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button type="submit" class="btn btn-primary px-4">
+            Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

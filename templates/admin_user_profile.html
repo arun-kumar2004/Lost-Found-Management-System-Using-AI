@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}User Details{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="text-primary fw-bold">
+                Student Profile (Admin View)
+            </h2>
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <hr>
+
+        <div class="row">
+            <!-- PROFILE IMAGE -->
+            <div class="col-md-4 text-center">
+                <img src="{{ url_for('static', filename='images/' + (user.profile_pic or 'default.jpg')) }}"
+                     class="rounded-circle shadow"
+                     width="180"
+                     height="180"
+                     alt="Profile Picture">
+            </div>
+
+            <!-- USER DETAILS -->
+            <div class="col-md-8">
+                <h3 class="fw-bold">
+                    {{ user.first_name }} {{ user.last_name }}
+                </h3>
+
+                <p class="mt-3">
+                    <strong>Email:</strong> {{ user.email }}
+                </p>
+
+                <p>
+                    <strong>Role:</strong>
+                    {% if user.is_admin %}
+                        <span class="badge bg-danger">Admin</span>
+                    {% else %}
+                        <span class="badge bg-primary">Student</span>
+                    {% endif %}
+                </p>
+
+                <p>
+                    <strong>Roll Number:</strong> {{ user.roll_number }}
+                </p>
+
+                <p>
+                    <strong>Batch:</strong> {{ user.batch }}
+                </p>
+
+                <p>
+                    <strong>Course:</strong> {{ user.course.name }}
+                </p>
+
+                <p>
+                    <strong>Branch:</strong> {{ user.branch.name }}
+                </p>
+
+                <p>
+                    <strong>Account Created:</strong>
+                    {{ user.created_at.strftime('%Y-%m-%d') }}
+                </p>
+            </div>
+        </div>
+
+        <hr class="mt-4">
+
+        <!-- USER POSTED ITEMS -->
+        <h4 class="fw-bold text-dark">Posted Items by this User</h4>
+
+        {% if user.items %}
+            <div class="list-group mt-3">
+                {% for item in user.items %}
+                <a href="{{ url_for('item_detail', item_id=item.id) }}"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <strong>{{ item.name }}</strong><br>
+                        <small class="text-muted">
+                            {{ item.status|upper }} • {{ item.category.name }}
+                        </small>
+                    </div>
+
+                    {% if item.claimed %}
+                        <span class="badge bg-success">Claimed</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Active</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted mt-3">This user has not posted any items.</p>
+        {% endif %}
+
+        <div class="alert alert-info mt-4">
+            <strong>Note:</strong> Admin can view all student details but cannot edit their profile.
+        </div>
+
+    </div>
+</div>
+{% endblock %}
